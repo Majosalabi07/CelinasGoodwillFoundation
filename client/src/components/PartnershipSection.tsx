@@ -33,15 +33,28 @@ export default function PartnershipSection() {
     setStatus('loading');
     
     try {
-      // TODO: Replace with actual form submission
-      console.log('Partnership form submission:', formData);
-      
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      setStatus('success');
-      setMessage('Thank you for your interest! We\'ll get back to you soon.');
-      setFormData({ name: '', email: '', type: '', message: '' });
+      // Submit form to Formspree
+      const response = await fetch('https://formspree.io/f/mgvlgljl', {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          interest_type: formData.type,
+          message: formData.message
+        }),
+      });
+
+      if (response.ok) {
+        setStatus('success');
+        setMessage('Thank you for your interest! We\'ll get back to you soon.');
+        setFormData({ name: '', email: '', type: '', message: '' });
+      } else {
+        throw new Error('Form submission failed');
+      }
     } catch (error) {
       setStatus('error');
       setMessage('Something went wrong. Please try again.');
